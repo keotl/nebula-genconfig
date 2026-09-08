@@ -1,0 +1,20 @@
+#!/bin/bash -e
+
+export LC_ALL="C.UTF-8"
+export ANSIBLE_HOST_KEY_CHECKING=False
+
+{% for node in nodes %}
+
+if ping -c 1 {{ node['nebula_ip'] }} &> /dev/null; then
+    ANSIBLE_HOST="{{ node['user'] }}@{{ node['nebula_ip'] }}"
+else
+    ANSIBLE_HOST="{{ node['user'] }}@{{ node['host'] }}"
+fi
+
+cd "./nodes/{{ node['name'] }}"
+ansible-playbook -i "$ANSIBLE_HOST," \
+		 provision-node.yml
+cd ../..
+
+{% endfor %}
+

@@ -1,0 +1,12 @@
+#!/bin/bash
+# Ping all Nebula hosts and report reachability
+
+{% for node in nodes %}
+NEBULA_STATUS="UNREACHABLE"
+EXTERNAL_STATUS="UNREACHABLE"
+ping -c 1 -W 2 {{ node['nebula_ip'] }} &> /dev/null && NEBULA_STATUS="OK"
+ping -c 1 -W 2 {{ node['host'] }} &> /dev/null && EXTERNAL_STATUS="OK"
+{% if node['skip_provisioning'] %}echo "{{ node['name'] }}	SKIPPED	nebula({{ node['nebula_ip'] }})=$NEBULA_STATUS	external({{ node['host'] }})=$EXTERNAL_STATUS"
+{% else %}echo "{{ node['name'] }}	nebula({{ node['nebula_ip'] }})=$NEBULA_STATUS	external({{ node['host'] }})=$EXTERNAL_STATUS"
+{% endif %}
+{% endfor %}

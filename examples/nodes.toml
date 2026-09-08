@@ -1,0 +1,30 @@
+[config]
+nebula_subnet = "10.99.0.0/16"
+lighthouse_nebula_ip = "10.99.0.1"
+lighthouse_endpoint = "<public-ip>:4242"
+ca_cert_name = "mynetwork.example.com"
+nebula_version = "1.9.3"
+
+[node.lighthouse]
+user = "root"
+host = "<public-ip>"
+nebula_ip = "10.99.0.1"
+groups = ["managed"]
+am_lightouse = true
+
+[node.nebula1]
+user = "ubuntu"
+host = "nebula1.example.com"
+nebula_ip = "10.99.0.3"
+groups = ["managed"]
+
+[node.nebula-manager]
+user = "ubuntu"
+host = "192.168.1.100"
+nebula_ip = "10.99.0.2"
+groups = ["managed", "manager"]
+
+[group.managed]
+firewall.inbound_rules = [
+  { port = 22, proto = "tcp", group = "manager" }
+]

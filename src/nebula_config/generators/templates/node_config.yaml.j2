@@ -1,0 +1,83 @@
+pki:
+  ca: /etc/nebula/ca.crt
+  cert: /etc/nebula/host.crt
+  key: /etc/nebula/host.key
+
+static_host_map:
+  "{{ lighthouse_nebula_ip }}": ["{{ lighthouse_endpoint }}"]
+
+
+lighthouse:
+  am_lighthouse: {{ am_lighthouse }}
+  interval: 60
+{% if am_lighthouse == "false" %}
+  hosts:
+    - "{{ lighthouse_nebula_ip }}"
+{% endif %}
+listen:
+  host: 0.0.0.0
+  port: 4242
+
+punchy:
+  punch: true
+
+relay:
+  am_relay: false
+  use_relays: false
+
+tun:
+  disabled: false
+  dev: nebula1
+  drop_local_broadcast: false
+  drop_multicast: false
+  tx_queue: 500
+  mtu: 1300
+{% if unsafe_routes %}
+  unsafe_routes:
+{% for route in unsafe_routes %}
+    - route: {{ route['route'] }}
+      via: {{ route['via'] }}
+{% endfor %}
+{% endif %}
+logging:
+  level: info
+  format: text
+
+firewall:
+  outbound_action: drop
+  inbound_action: drop
+  default_local_cidr_any: false # false will become the default in Nebula v1.10.0+
+
+  conntrack:
+    tcp_timeout: 12m
+    udp_timeout: 3m
+    default_timeout: 10m
+
+  outbound:
+    # Allow all outbound traffic from this node
+    - port: any
+      proto: any
+      host: any
+
+  inbound:
+    # Allow icmp between any nebula hosts
+    - port: any
+      proto: icmp
+      host: any
+{% for rule in firewall_inbound_rules %}
+    - port: {{ rule["port"] }}
+      proto: {{ rule["proto"] }}
+{% if rule.get("group") %}
+      group: {{ rule["group"] }}
+{% endif %}
+{% if rule.get("local_cidr") %}
+      local_cidr: {{ rule["local_cidr"] }}
+{% endif %}
+{% if rule.get("cidr") %}
+      cidr: {{ rule["cidr"] }}
+{% endif %}
+{% if rule.get("host") %}
+      host: {{ rule["host"] }}
+{% endif %}
+{% endfor %}
+

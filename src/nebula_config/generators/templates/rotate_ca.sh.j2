@@ -1,0 +1,15 @@
+#!/bin/bash -e
+echo "Issuing new CA and pushing to hosts"
+
+rm ca.crt ca.key || true
+./issue_certificates.sh $@
+./ansible_provision_nodes.sh
+
+echo "Issuing new host keys and pushing to hosts"
+rm ./nodes/*/host.crt ./nodes/*/host.key || true
+./issue_certificates.sh $@
+./ansible_provision_nodes.sh
+
+echo "Removing old CA certificates from ca-bundle.crt"
+cp ca.crt ca-bundle.crt
+./ansible_provision_nodes.sh

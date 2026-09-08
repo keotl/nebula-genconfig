@@ -1,0 +1,25 @@
+#!/bin/bash -e
+
+NEBULA_CERT_BINARY="${1:-nebula-cert}"
+
+echo "Using $NEBULA_CERT_BINARY to issue certificates"
+
+if [ ! -e "ca.crt" ]; then
+    echo "Issuing ca.crt ..."
+    $NEBULA_CERT_BINARY ca -name "{{ nebula_ca_name }}"
+    cat ca.crt >> ca-bundle.crt
+fi
+
+{% for node in nodes %}
+if [ ! -e "./nodes/{{ node['name'] }}/host.crt" ]; then
+    echo "Issuing nodes/{{ node['name'] }}/host.crt ..."
+    $NEBULA_CERT_BINARY sign \
+			-name "{{ node['name'] }}" \
+			-ip "{{ node['ip'] }}" \
+			-groups "{{ node['groups'] }}" \
+			-subnets "{{ node['subnets'] }}" \
+			-out-crt "./nodes/{{ node['name'] }}/host.crt" \
+			-out-key "./nodes/{{ node['name'] }}/host.key"
+fi
+
+{% endfor %}

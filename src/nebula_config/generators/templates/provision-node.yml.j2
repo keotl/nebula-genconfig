@@ -1,0 +1,90 @@
+---
+- name: Provision nebula node
+  hosts: all
+  become: yes
+  tasks:
+    - name: Check nebula binary present
+      stat:
+        path: {{ binary_path }}
+      register: has_nebula
+
+    - name: Check installed nebula binary version
+      command: {{ binary_path }} -version
+      when: has_nebula.stat.exists
+      register: installed_nebula_version
+
+    - name: Download and install nebula binary
+      when: not has_nebula.stat.exists or not "{{ nebula_version }}" in installed_nebula_version.stdout_lines[0]
+      shell: |
+        set -euo pipefail
+        cd /tmp
+        echo "Downloading nebula v{{ nebula_version }} ({{ binary_format }})..."
+        wget -q https://github.com/slackhq/nebula/releases/download/v{{ nebula_version }}/nebula-linux-{{ binary_format }}.tar.gz -O nebula.tar.gz
+        tar -xzf nebula.tar.gz
+        rm -f {{ binary_path }}
+        cp nebula {{ binary_path }}
+        echo "Installed nebula at {{ binary_path }}"
+        {{ binary_path }} -version
+        mkdir -p /etc/nebula
+      args:
+        executable: /bin/bash
+      register: install_nebula
+      notify:
+        - Restart nebula systemd
+
+    - name: Show nebula install output
+      debug:
+        var: install_nebula.stdout_lines
+      when: install_nebula is not skipped
+
+    - name: Copy nebula systemd unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/nebula.service
+        src: nebula.service
+      register: copy_systemd_unit
+
+    - name: Write nebula config
+      ansible.builtin.copy:
+        dest: /etc/nebula/config.yaml
+        src: {{ config_file }}
+        mode: "0600"
+      notify:
+        - Restart nebula systemd
+
+    - name: Write CA certificate
+      ansible.builtin.copy:
+        dest: /etc/nebula/ca.crt
+        src: {{ ca_file }}
+        mode: "0600"
+      notify:
+        - Restart nebula systemd
+
+    - name: Write host certificate
+      ansible.builtin.copy:
+        dest: /etc/nebula/host.crt
+        src: {{ host_crt_file }}
+        mode: "0600"
+      notify:
+        - Restart nebula systemd
+
+    - name: Write host key
+      ansible.builtin.copy:
+        dest: /etc/nebula/host.key
+        src: {{ host_key_file }}
+        mode: "0600"
+      notify:
+        - Restart nebula systemd
+
+
+    - name: Load nebula systemd service
+      ansible.builtin.systemd_service:
+        enabled: true
+        daemon_reload: true
+        name: nebula
+        state: started
+
+  handlers:
+    - name: Restart nebula systemd
+      service:
+        name: nebula
+        state: restarted

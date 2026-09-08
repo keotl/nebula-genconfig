@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nebula-config"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "jinja2>=3.1.4",
+    "jivago>=0.6.5",
+    "pydantic~=2.7.4",
+]
+
+[project.scripts]
+nebula-genconfig = "nebula_config.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"nebula_config" = ["generators/templates/*.j2"]
