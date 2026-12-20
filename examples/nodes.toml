@@ -3,14 +3,14 @@ nebula_subnet = "10.99.0.0/16"
 lighthouse_nebula_ip = "10.99.0.1"
 lighthouse_endpoint = "<public-ip>:4242"
 ca_cert_name = "mynetwork.example.com"
-nebula_version = "1.9.3"
+nebula_version = "1.11.2"
 
 [node.lighthouse]
 user = "root"
 host = "<public-ip>"
 nebula_ip = "10.99.0.1"
 groups = ["managed"]
-am_lightouse = true
+am_lighthouse = true
 
 [node.nebula1]
 user = "ubuntu"

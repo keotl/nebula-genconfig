@@ -15,9 +15,9 @@ if [ ! -e "./nodes/{{ node['name'] }}/host.crt" ]; then
     echo "Issuing nodes/{{ node['name'] }}/host.crt ..."
     $NEBULA_CERT_BINARY sign \
 			-name "{{ node['name'] }}" \
-			-ip "{{ node['ip'] }}" \
+			-networks "{{ node['ip'] }}" \
 			-groups "{{ node['groups'] }}" \
-			-subnets "{{ node['subnets'] }}" \
+			-unsafe-networks "{{ node['subnets'] }}" \
 			-out-crt "./nodes/{{ node['name'] }}/host.crt" \
 			-out-key "./nodes/{{ node['name'] }}/host.key"
 fi
